@@ -10,7 +10,6 @@ from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from src.config import CHUNK_SIZE, CHUNK_OVERLAP, SPEECH_FILE
 
-# Set up logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
@@ -57,7 +56,6 @@ def split_text(text: str, chunk_size: int = CHUNK_SIZE, chunk_overlap: int = CHU
         chunk_overlap=chunk_overlap,
         separators=["\n\n", "\n", ".", " ", ""],
     )
-    # splitter.split_text returns list of strings; convert to Documents (keeps metadata empty now)
     chunks = splitter.split_text(text)
     documents = [Document(page_content=c) for c in chunks if c and c.strip()]
     logger.info(f"Created {len(documents)} document chunks from text")

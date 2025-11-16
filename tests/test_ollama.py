@@ -8,7 +8,6 @@ import pytest
 from unittest.mock import patch, MagicMock
 import requests
 
-# Add src directory to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
 

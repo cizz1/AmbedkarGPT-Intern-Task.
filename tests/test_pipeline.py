@@ -11,7 +11,6 @@ import requests
 from unittest.mock import patch, MagicMock
 from io import StringIO
 
-# Add src directory to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
 
@@ -36,7 +35,6 @@ def get_available_models():
         return []
 
 
-# ========== Unit Tests (Mocked) ==========
 
 @patch('src.pipeline.os.path.exists')
 @patch('src.pipeline.os.listdir')
@@ -136,14 +134,12 @@ def test_interactive_cli_without_initialization():
         pipeline.interactive_cli()
 
 
-# ========== Integration Tests (Real Pipeline) ==========
 
 @pytest.fixture
 def temp_speech_file():
     """Create a temporary speech file for testing."""
     temp_file = tempfile.NamedTemporaryFile(mode='w', suffix='.txt', delete=False)
     
-    # Sample content about Dr. Ambedkar
     content = """
 Dr. B.R. Ambedkar: Architect of Modern India
 
@@ -181,7 +177,6 @@ Dr. Ambedkar passed away on 6 December 1956. His birthday, April 14, is celebrat
     
     yield temp_file.name
     
-    # Cleanup
     os.unlink(temp_file.name)
 
 
@@ -199,7 +194,6 @@ def test_pipeline_real_initialization(temp_speech_file, temp_persist_dir, monkey
     """Test real pipeline initialization with actual components."""
     from src.pipeline import AmbedkarGPTRAGPipeline
     
-    # Patch config to use our temp files
     monkeypatch.setattr('src.pipeline.SPEECH_FILE', temp_speech_file)
     monkeypatch.setattr('src.pipeline.CHROMA_PERSIST_DIR', temp_persist_dir)
     

@@ -11,7 +11,6 @@ from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 from src.config import CHROMA_PERSIST_DIR, CHROMA_COLLECTION_NAME
 
-# Set up logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
@@ -34,11 +33,9 @@ def create_vectorstore(documents: List[Document], embeddings: HuggingFaceEmbeddi
         Chroma: Vector store
     """
     logger.info(f"Creating or loading vectorstore at: {persist_dir}")
-    # Check if embeddings already exist
     if os.path.exists(persist_dir) and os.listdir(persist_dir):
         logger.info("Loading existing vectorstore from disk...")
         try:
-            # Try to load existing collection
             vectordb = Chroma(persist_directory=persist_dir, collection_name=collection_name, embedding_function=embeddings)
             logger.info("Vectorstore loaded successfully.")
             return vectordb
@@ -47,12 +44,10 @@ def create_vectorstore(documents: List[Document], embeddings: HuggingFaceEmbeddi
     else:
         logger.info("No existing vectorstore found, creating new one...")
 
-    # If no documents provided and no existing vectorstore, we can't proceed
     if not documents:
         logger.error("No existing vectorstore found and no documents provided to create new one")
         raise ValueError("No existing vectorstore found and no documents provided to create new one")
 
-    # Create from documents
     try:
         vectordb = Chroma.from_documents(
             documents=documents,

@@ -10,7 +10,6 @@ import shutil
 import requests
 from unittest.mock import patch, MagicMock
 
-# Add src directory to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
 
@@ -35,7 +34,7 @@ def get_available_models():
         return []
 
 
-# ========== Unit Tests (Mocked) ==========
+# Unit Tests (Mocked)
 
 @patch('src.qa_chain.Ollama')
 @patch('src.qa_chain.PromptTemplate')
@@ -123,7 +122,7 @@ def test_qa_chain_invoke(mock_prompt_template, mock_ollama):
     assert result["source_documents"] == [mock_doc1, mock_doc2]
 
 
-# ========== Integration Tests (Real QA Chain) ==========
+# Integration Tests (Real QA Chain)
 
 @pytest.fixture
 def temp_persist_dir():

@@ -17,7 +17,6 @@ from src.embedder import create_embeddings
 from src.vectorstore import create_vectorstore
 from src.qa_chain import create_qa_chain
 
-# Set up logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
@@ -40,34 +39,28 @@ class AmbedkarGPTRAGPipeline:
         """
         logger.info("Initializing AmbedkarGPTRAGPipeline RAG pipeline")
         
-        # Initialize embeddings (local sentence-transformers)
         logger.info("Loading embedding model")
         self.embeddings = create_embeddings()
         
-        # Check if embeddings already exist
         if os.path.exists(CHROMA_PERSIST_DIR) and os.listdir(CHROMA_PERSIST_DIR):
             logger.info("Found existing embeddings, loading vectorstore from disk...")
             logger.info("Skipping tokenization and chunking as embeddings are already available")
             self.vectorstore = create_vectorstore([], self.embeddings)
         else:
             logger.info("No existing embeddings found, processing text and creating new vectorstore...")
-            # Load speech and create new embeddings
             try:
                 text = load_text(SPEECH_FILE)
             except FileNotFoundError as e:
                 logger.error(f"File not found: {SPEECH_FILE}")
                 raise
                 
-            # Chunk the text
             documents = split_text(text)
             logger.info(f"Created {len(documents)} chunks.")
             
-            # Create the Chroma vectorstore
             self.vectorstore = create_vectorstore(documents, self.embeddings)
         
         logger.info("Vectorstore ready.")
         
-        # Build retrieval-qa chain using Ollama (mistral)
         logger.info("Initializing Ollama LLM and QA chain...")
         self.qa_chain = create_qa_chain(self.vectorstore)
         logger.info("QA chain initialized.")
@@ -90,7 +83,6 @@ class AmbedkarGPTRAGPipeline:
             
         logger.info(f"Processing query: {query}")
         
-        # Run the QA chain
         try:
             logger.info("Invoking QA chain")
             result = self.qa_chain.invoke({"query": query})
@@ -119,7 +111,6 @@ class AmbedkarGPTRAGPipeline:
                 break
                 
             try:
-                # Optionally show retrieved docs first (helpful for debugging / tests)
                 retriever = self.vectorstore.as_retriever(search_kwargs={"k": RETRIEVE_K})
                 retrieved_docs = retriever.invoke(query)
                 logger.info(f"Retrieved {len(retrieved_docs)} documents")
@@ -129,7 +120,6 @@ class AmbedkarGPTRAGPipeline:
                     snippet = d.page_content.strip().replace("\n", " ")
                     print(f"[{i}] {snippet[:400]}{'...' if len(snippet) > 400 else ''}\n")
                 
-                # Get answer
                 result = self.ask_question(query)
                 answer = result['result']
                 
