@@ -259,7 +259,3 @@ To run tests:
 ```bash
 python -m pytest tests/
 ```
-
-## License
-
-MIT License
